@@ -511,6 +511,60 @@ tr:hover td { background: rgba(27,107,69,.02); }
 .comm-stat { background: var(--bg); border-radius: 10px; padding: 12px; text-align: center; }
 .comm-stat .num { font-size: 1.4rem; font-weight: 800; }
 .comm-stat .lbl { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+
+/* ============================================================
+   MOBILE UX LAYER — no pinch/zoom needed on a phone
+   Root cause of the zoom: <body> is a flex row and .main/.content could
+   not shrink below their widest table, so the page grew wider than the
+   screen. min-width:0 lets them shrink; tables then reflow into cards.
+   ============================================================ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, [onclick], .sb-link, .tab-btn, .bn-item, .btn, .icon-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.main, .content, .section, .card { min-width: 0; }
+.pr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pr-chip { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand); border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 600; }
+.pr-ref { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: var(--bg); }
+.pr-ref-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 8px; }
+
+@media (max-width: 900px) {
+  html { overflow-x: hidden; }
+  body { max-width: 100%; }
+  .main { max-width: 100vw; }
+  .content { max-width: 100%; overflow-x: hidden; }
+  .table-wrap { max-width: 100%; }
+  img, video, canvas, svg { max-width: 100%; height: auto; }
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+  input, select, textarea { font-size: 16px !important; } /* stops iOS focus-zoom */
+  .nav-title { min-width: 0; }
+  .sub-tabs { scrollbar-width: none; }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 700px) {
+  body { font-size: 14.5px; }
+  .btn { min-height: 44px; padding-left: 14px; padding-right: 14px; font-size: 14px; }
+  .btn-sm { min-height: 40px; font-size: 13px; }
+  .page-head h1 { font-size: 1.15rem; }
+  .profile-grid { grid-template-columns: 1fr 1fr; }
+  .profile-field span { font-size: 14px; word-break: break-word; }
+  .modal-footer { position: sticky; bottom: 0; background: var(--card); padding-bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); }
+
+  /* Tables -> stacked cards (add class "keep-table" to a table to opt out) */
+  .table-wrap { overflow-x: visible; margin: 0; }
+  .table-wrap table:not(.keep-table), .table-wrap table:not(.keep-table) tbody { display: block; width: 100%; }
+  .table-wrap table:not(.keep-table) thead { display: none; }
+  .table-wrap table:not(.keep-table) tr { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 10px; padding: 4px 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .table-wrap table:not(.keep-table) td { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--border); text-align: right; font-size: 13.5px; word-break: break-word; max-width: none !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+  .table-wrap table:not(.keep-table) td:last-child { border-bottom: none; }
+  .table-wrap table:not(.keep-table) td::before { content: attr(data-label); flex: 0 0 36%; max-width: 40%; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding-top: 2px; }
+  .table-wrap table:not(.keep-table) td[data-label=""]::before,
+  .table-wrap table:not(.keep-table) td:not([data-label])::before { display: none; }
+  .table-wrap table:not(.keep-table) td[colspan] { display: block; text-align: center; }
+  .table-wrap table:not(.keep-table) td:has(> .actions-cell) { display: block; text-align: left; padding-top: 12px; }
+  .table-wrap table:not(.keep-table) td:has(> .actions-cell)::before { display: none; }
+  .table-wrap table:not(.keep-table) td .actions-cell { justify-content: flex-start; gap: 8px; }
+  .table-wrap table:not(.keep-table) td .actions-cell .btn-sm { padding: 8px 14px; }
+}
 </style>
 <link rel="stylesheet" href="admin-theme.css">
 </head>
@@ -856,10 +910,10 @@ tr:hover td { background: rgba(27,107,69,.02); }
     <!-- ==================== PROFILE POST REQUESTS ==================== -->
     <div id="tab-profilereqs" class="tab-content">
       <div class="page-head">
-        <div><h1>Profile Post Requests</h1><p>Worker profiles requested to be posted by employers</p></div>
+        <div><h1>Profile Post Requests</h1><p>Profiles submitted from the Post Your Profile page, for approval</p></div>
       </div>
       <div class="section">
-        <div class="table-wrap"><table><thead><tr><th>Worker</th><th>Employer</th><th>Job</th><th>Message</th><th>Status</th><th>Requested</th><th>Actions</th></tr></thead><tbody id="profilereqs-tbody"><tr><td colspan="7" style="text-align:center">Loading…</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Role</th><th>Location</th><th>Phone</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="profilereqs-tbody"><tr><td colspan="7" style="text-align:center">Loading…</td></tr></tbody></table></div>
       </div>
     </div>
 
@@ -2561,8 +2615,10 @@ async function logAdminAction(actionType,description,targetTable,targetId,oldVal
 // ============================================================
 let adminRecord = null; // holds the admin_users row
 
+// Every sign-out / failed session check lands on the admin login page.
+const ADMIN_LOGIN_URL = '/admin/admin-login.html';
 function goToLogin(){
-  window.location.href = 'admin-login.html';
+  window.location.replace(ADMIN_LOGIN_URL);
 }
 
 async function initSession(){
@@ -3740,19 +3796,59 @@ function renderJobReqs(){
 // ============================================================
 // PROFILE POST REQUESTS
 // ============================================================
+// ---- helpers: read a profile_post_requests row whichever column set filled it ----
+function prStr(v){return (v===null||v===undefined)?'':String(v).trim();}
+function prSkills(r){
+  let v=r.skills;
+  if(typeof v==='string'){try{v=JSON.parse(v);}catch(_){v=v.split(',');}}
+  return Array.isArray(v)?v.map(x=>String(x).trim()).filter(Boolean):[];
+}
+function prReferee(r,n){
+  const j=r['referee_'+n];const o=(j&&typeof j==='object')?j:{};
+  return {
+    name:prStr(o.name)||prStr(r['referee'+n+'_name']),
+    id:prStr(o.id_number)||prStr(r['referee'+n+'_id']),
+    phone:prStr(o.phone)||prStr(r['referee'+n+'_phone']),
+    rel:prStr(o.relationship)||prStr(r['referee'+n+'_relation']),
+    loc:prStr(o.location)||prStr(r['referee'+n+'_location'])
+  };
+}
+function prInfo(r){
+  const worker=allWorkers.find(w=>w.id===r.worker_id);
+  const employer=allEmployers.find(e=>e.id===r.employer_id);
+  const dob=r.date_of_birth?new Date(r.date_of_birth):null;
+  const age=(dob&&!isNaN(dob))?Math.floor((Date.now()-dob)/31557600000):null;
+  return {
+    worker,employer,age,
+    name:prStr(r.worker_name)||[r.legal_first_name,r.legal_last_name].filter(Boolean).join(' ')||prStr(worker&&worker.full_name),
+    phone:prStr(r.phone)||prStr(r.worker_phone)||prStr(worker&&worker.phone),
+    role:prStr(r.job_title)||prStr(r.job_role),
+    city:prStr(r.current_city),
+    home:prStr(r.home_county)||prStr(r.home_region),
+    pref:prStr(r.preferred_location),
+    skills:prSkills(r),r1:prReferee(r,1),r2:prReferee(r,2)
+  };
+}
+function prSalary(r){
+  const a=r.salary_min,b=r.salary_max,f=n=>'KSh '+Number(n).toLocaleString('en-KE');
+  if(a&&b)return f(a)+' – '+f(b);if(a)return 'From '+f(a);if(b)return 'Up to '+f(b);return '';
+}
+function prBadge(status){return `<span class="badge badge-${status==='pending'?'amber':status==='approved'?'green':'rose'}">${esc(status||'unknown')}</span>`;}
+
 function renderProfileReqs(){
   document.getElementById('profilereqs-tbody').innerHTML=allProfileReqs.map(r=>{
-    const worker=allWorkers.find(w=>w.id===r.worker_id);
-    const employer=allEmployers.find(e=>e.id===r.employer_id);
+    const i=prInfo(r);
+    const tel=i.phone.replace(/[^\d+]/g,'');
+    const sub=[i.age!==null?i.age+' yrs':'',prStr(r.gender)].filter(Boolean).join(' · ');
     return `<tr>
-      <td>${worker?esc(worker.full_name):'—'}</td>
-      <td>${employer?esc(employer.full_name||employer.company_name):'—'}</td>
-      <td>${r.job_posting_id?r.job_posting_id.slice(0,8)+'…':'—'}</td>
-      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.message||'—')}</td>
-      <td><span class="badge badge-${r.status==='pending'?'amber':r.status==='approved'?'green':'rose'}">${r.status}</span></td>
-      <td>${fmtDate(r.created_at)}</td>
+      <td><strong>${esc(i.name||'—')}</strong>${sub?`<div style="font-size:11px;color:var(--muted)">${esc(sub)}</div>`:''}</td>
+      <td>${esc(i.role||'—')}</td>
+      <td>${esc([i.city,i.pref&&i.pref!==i.city?'→ '+i.pref:''].filter(Boolean).join(' ')||'—')}</td>
+      <td>${i.phone?`<a href="tel:${esc(tel)}" style="color:var(--brand);text-decoration:none">${esc(i.phone)}</a>`:'—'}</td>
+      <td>${prBadge(r.status)}</td>
+      <td>${fmtDate(r.submitted_at||r.created_at)}</td>
       <td><div class="actions-cell">
-        <button class="btn btn-sm btn-ghost" onclick="viewProfileReq('${r.id}')"><i class="bi bi-eye"></i></button>
+        <button class="btn btn-sm btn-ghost" onclick="viewProfileReq('${r.id}')" aria-label="View"><i class="bi bi-eye"></i></button>
         ${r.status==='pending'?`<button class="btn btn-sm btn-primary" onclick="approveProfileReq('${r.id}')">Approve</button><button class="btn btn-sm btn-danger" onclick="rejectProfileReq('${r.id}')">Reject</button>`:''}
       </div></td>
     </tr>`;
@@ -5222,28 +5318,56 @@ async function rejectJobReq(id){
 // PROFILE REQUESTS
 // ============================================================
 async function approveProfileReq(id){
-  await sb.from('profile_post_requests').update({status:'approved',responded_at:new Date().toISOString(),responded_by:currentUser.id}).eq('id',id);
+  const {error}=await sb.from('profile_post_requests').update({status:'approved',responded_at:new Date().toISOString(),responded_by:currentUser.id}).eq('id',id);
+  if(error){showToast('err',error.message);return;}
+  closeModal('profile-req-modal');
   await loadAll();showToast('ok','Profile post request approved');
 }
 async function rejectProfileReq(id){
   const reason=prompt('Rejection reason?');
-  await sb.from('profile_post_requests').update({status:'rejected',admin_response:reason||'Rejected',responded_at:new Date().toISOString()}).eq('id',id);
+  if(reason===null)return; // cancelled
+  const {error}=await sb.from('profile_post_requests').update({status:'rejected',admin_response:reason||'Rejected',responded_at:new Date().toISOString(),responded_by:currentUser.id}).eq('id',id);
+  if(error){showToast('err',error.message);return;}
+  closeModal('profile-req-modal');
   await loadAll();showToast('ok','Profile post request rejected');
 }
 async function viewProfileReq(id){
   const r=allProfileReqs.find(r=>r.id===id);if(!r)return;
-  const worker=allWorkers.find(w=>w.id===r.worker_id);
-  const employer=allEmployers.find(e=>e.id===r.employer_id);
+  const i=prInfo(r);
+  const F=(label,val)=>`<div class="profile-field"><label>${label}</label><span>${val===''||val===null||val===undefined?'—':esc(String(val))}</span></div>`;
+  const refCard=(n,x)=>(x.name||x.phone||x.id)?`
+    <div class="pr-ref"><div class="pr-ref-title">Referee ${n}</div><div class="profile-grid">
+      ${F('Name',x.name)}${F('Phone',x.phone)}${F('ID number',x.id)}${F('Relationship',x.rel)}${F('Location',x.loc)}
+    </div></div>`:'';
+  const refs=refCard(1,i.r1)+refCard(2,i.r2);
   document.getElementById('profile-req-body').innerHTML=`
-    <div class="profile-grid">
-      <div class="profile-field"><label>Worker</label><span>${worker?esc(worker.full_name):'Unknown'}</span></div>
-      <div class="profile-field"><label>Employer</label><span>${employer?esc(employer.full_name||employer.company_name):'Unknown'}</span></div>
-      <div class="profile-field"><label>Status</label><span class="badge badge-${r.status==='pending'?'amber':r.status==='approved'?'green':'rose'}">${r.status}</span></div>
-      <div class="profile-field"><label>Created</label><span>${fmtDate(r.created_at)}</span></div>
-    </div>
+    <div class="profile-section"><h3>Applicant</h3><div class="profile-grid">
+      ${F('Full name',i.name)}${F('Phone',i.phone)}
+      ${F('Date of birth',r.date_of_birth?new Date(r.date_of_birth).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})+(i.age!==null?' ('+i.age+' yrs)':''):'')}
+      ${F('Gender',r.gender)}${F('Marital status',r.marital_status)}${F('Disability',r.disability)}
+    </div></div>
+    <div class="profile-section"><h3>Work</h3><div class="profile-grid">
+      ${F('Job title',i.role)}${F('Experience',r.experience_years!==null&&r.experience_years!==undefined?r.experience_years+' yrs':'')}
+      ${F('Expected salary',prSalary(r))}${F('Current city',i.city)}${F('Home area',i.home)}${F('Preferred location',i.pref)}
+    </div></div>
+    <div class="profile-section"><h3>Skills</h3>${i.skills.length?`<div class="pr-chips">${i.skills.map(x=>`<span class="pr-chip">${esc(x)}</span>`).join('')}</div>`:'<p style="font-size:13px;color:var(--muted)">None selected</p>'}</div>
+    <div class="profile-section"><h3>Referees</h3>${refs||'<p style="font-size:13px;color:var(--muted)">No referees provided</p>'}</div>
+    <div class="profile-section"><h3>Submission</h3><div class="profile-grid">
+      <div class="profile-field"><label>Status</label>${prBadge(r.status)}</div>
+      ${F('Submitted',fmtDate(r.submitted_at||r.created_at))}
+      ${F('Source',r.source==='incognito_page'?'Incognito page':r.source==='page'?'Post Your Profile page':r.source)}
+      ${F('Anonymous',r.is_anonymous?'Yes':'No')}
+      ${r.responded_at?F('Responded',fmtDate(r.responded_at)):''}
+      ${r.admin_response?F('Admin response',r.admin_response):''}
+      ${i.employer?F('Employer',i.employer.full_name||i.employer.company_name):''}
+      ${r.job_posting_id?F('Job posting',String(r.job_posting_id).slice(0,8)+'…'):''}
+    </div></div>
     ${r.message?`<div class="profile-section"><h3>Message</h3><p style="font-size:13px">${esc(r.message)}</p></div>`:''}`;
-  document.getElementById('profile-req-approve-btn').onclick=()=>approveProfileReq(id);
-  document.getElementById('profile-req-reject-btn').onclick=()=>rejectProfileReq(id);
+  const pending=r.status==='pending';
+  const ap=document.getElementById('profile-req-approve-btn'),rj=document.getElementById('profile-req-reject-btn');
+  ap.style.display=rj.style.display=pending?'':'none';
+  ap.onclick=()=>approveProfileReq(id);
+  rj.onclick=()=>rejectProfileReq(id);
   openModal('profile-req-modal');
 }
 
@@ -7610,6 +7734,34 @@ const HARDEN_UI = true;
     if(!widthGap&&!heightGap) devtoolsWarned=false;
   }
   setInterval(checkDevtoolsHeuristic,2500);
+})();
+</script>
+<script>
+/* Mobile table labeller: copies each column header onto its cells (data-label)
+   so the CSS can render rows as labelled cards on phones. Re-runs whenever the
+   dashboard re-renders a table body. Purely cosmetic - never touches data. */
+(function(){
+  function label(root){
+    (root||document).querySelectorAll('.table-wrap table').forEach(function(t){
+      var heads=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim();});
+      if(!heads.length)return;
+      t.querySelectorAll('tbody tr').forEach(function(tr){
+        if(tr.dataset.lbl==='1')return;
+        var i=0;
+        [].forEach.call(tr.children,function(td){
+          if(td.tagName!=='TD')return;
+          var span=td.colSpan||1;
+          if(span===1&&!td.hasAttribute('data-label'))td.setAttribute('data-label',heads[i]||'');
+          i+=span;
+        });
+        tr.dataset.lbl='1';
+      });
+    });
+  }
+  var timer=null;
+  function schedule(){clearTimeout(timer);timer=setTimeout(function(){label(document);},60);}
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  label(document);
 })();
 </script>
 <script src="admin-profile.js"></script>
