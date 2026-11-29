@@ -383,7 +383,7 @@ const SUPABASE_KEY = 'sb_publishable_s4Wljr3TEtjLRxNJ9DzRSw_17gtvoAb';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 function getChecked(id){
-  return [...document.querySelectorAll('#'+id+' .checkbox-pill.checked input')].map(i=>i.value);
+  return [...document.querySelectorAll('#'+id+' .checkbox-pill input:checked')].map(i=>i.value);
 }
 
 function showToast(msg, type='info'){
@@ -396,9 +396,13 @@ function showToast(msg, type='info'){
 }
 
 /* ── CHECKBOX PILLS ── */
-document.addEventListener('click', e => {
-  const pill = e.target.closest('.checkbox-pill');
-  if(pill) pill.classList.toggle('checked');
+/* Pills are <label>s around a hidden checkbox. The browser already toggles the
+   checkbox when a label is tapped, and re-fires a click on it - so toggling on
+   'click' flipped the style twice (no visible change, nothing selected, skills
+   saved as []). Listen to 'change' and mirror the real checkbox state instead. */
+document.addEventListener('change', e => {
+  const input = e.target.closest('.checkbox-pill input');
+  if(input) input.closest('.checkbox-pill').classList.toggle('checked', input.checked);
 });
 
 /* ── INIT ── */
