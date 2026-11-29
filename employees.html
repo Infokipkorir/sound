@@ -564,7 +564,7 @@ async function fetchWorkers(reset){
   const sort = document.getElementById('f-sort').value;
   const verifiedOnly = document.getElementById('f-verified').checked;
 
-  let query = sb.from('worker_profiles')
+  let query = sb.from('public_workers')
     .select('id,full_name,job_title,preferred_role,current_town,county,country,country_flag_url,salary_min,salary_max,salary_range,availability,work_arrangement,experience,work_experience,key_skills,languages,edu_level,profile_photo_url,is_verified,posted_by_agent_id,profile_views,avg_rating,rating_count,has_medical_cert,has_good_conduct,about_text,created_at,submitted_at,account_deactivated,is_deleted', {count:'exact'})
     .eq('account_deactivated', false)
     .eq('is_deleted', false);
@@ -773,7 +773,7 @@ async function openWorkerFromQuery(){
   const workerId = params.get('worker');
   if(!workerId) return;
 
-  const {data, error} = await sb.from('worker_profiles')
+  const {data, error} = await sb.from('public_workers')
     .select('id,full_name,job_title,preferred_role,current_town,county,country,country_flag_url,salary_min,salary_max,salary_range,availability,work_arrangement,experience,work_experience,key_skills,languages,edu_level,profile_photo_url,is_verified,posted_by_agent_id,profile_views,avg_rating,rating_count,has_medical_cert,has_good_conduct,about_text,created_at,submitted_at')
     .eq('id', workerId)
     .maybeSingle();
@@ -866,7 +866,7 @@ function topCounts(list,n){
 async function loadInsights(){
   try{
     const [wRes,hRes] = await Promise.all([
-      sb.from('worker_profiles').select('county,job_title,preferred_role,is_verified,avg_rating,rating_count',{count:'exact'}).eq('account_deactivated',false).eq('is_deleted',false).limit(1000),
+      sb.from('public_workers').select('county,job_title,preferred_role,is_verified,avg_rating,rating_count',{count:'exact'}).eq('account_deactivated',false).eq('is_deleted',false).limit(1000),
       sb.from('hires').select('*',{count:'exact',head:true})
     ]);
     const rows = wRes.data||[], total = wRes.count||rows.length;

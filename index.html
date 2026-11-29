@@ -2319,14 +2319,14 @@ async function loadJobs(nearCounty){
 
 /* ── DB FETCH: STATS ── */
 async function loadStats(){
-  const [wRes, jRes, eRes, aRes, ivRes, hRes] = await Promise.all([
-    sb.from('worker_profiles').select('*',{count:'exact',head:true}).eq('account_deactivated',false).eq('is_deleted',false),
+  const [sRes, jRes, ivRes, hRes] = await Promise.all([
+    sb.rpc('get_site_stats'),
     sb.from('job_postings').select('*',{count:'exact',head:true}).eq('status','active'),
-    sb.from('employer_profiles').select('*',{count:'exact',head:true}),
-    sb.from('users').select('*',{count:'exact',head:true}),
     sb.from('interviews').select('*',{count:'exact',head:true}).eq('status','completed'),
     sb.from('hires').select('*',{count:'exact',head:true})
   ]);
+  const st = sRes.data || {};
+  const wRes = {count: st.workers}, eRes = {count: st.employers}, aRes = {count: st.accounts};
   animateCounter('stat-workers',  wRes.count || 0);
   animateCounter('stat-jobs',     jRes.count || 0);
   animateCounter('stat-employers', eRes.count || 0);
@@ -2353,7 +2353,7 @@ async function loadInsights(){
       .select('category,job_role,county,location,salary_min,salary_max')
       .eq('status','active')
       .limit(1000),
-    sb.from('worker_profiles')
+    sb.from('public_workers')
       .select('county,is_verified')
       .eq('account_deactivated',false)
       .eq('is_deleted',false)
