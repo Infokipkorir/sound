@@ -299,6 +299,57 @@ h1,h2,h3{font-family:'Playfair Display',serif}
 .hf-alt{margin:.8rem 0 0!important;text-align:center;font-size:12px!important}.hf-alt a{color:var(--green);font-weight:600;text-decoration:underline}
 .gate-primary:disabled{opacity:.6;cursor:wait}
 .skip-btn{display:block;margin:.9rem auto 0;border:none;background:none;color:var(--text-muted);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.skip-btn:hover{color:var(--red)}
+
+/* ===== NEW LOOK: filters beside search, compact insights, newest first ===== */
+.page-hero{padding:2.6rem 1.5rem 2.2rem}
+.search-wrap{max-width:640px;margin:0 auto;text-align:left}
+.search-bar{flex-wrap:nowrap;align-items:stretch;max-width:none;margin:0}
+.search-bar input{min-width:0}
+.search-bar button{flex-shrink:0}
+.search-bar .btn-filter{background:var(--surface-alt);color:var(--text);border:1.5px solid var(--border);position:relative}
+.search-bar .btn-filter:hover,.search-bar .btn-filter[aria-expanded="true"]{background:var(--green-light);color:var(--green-dark);border-color:var(--green)}
+.bf-count{background:var(--green);color:#fff;border-radius:999px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;text-align:center}
+.filter-panel{margin-top:.6rem;background:#fff;border-radius:14px;padding:.9rem;box-shadow:0 14px 40px rgba(0,0,0,.22);display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;animation:fpIn .18s ease}
+.filter-panel[hidden]{display:none}
+@keyframes fpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.fp-field{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.fp-field>span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);display:flex;align-items:center;gap:.35rem}
+.fp-field>span i{color:var(--green)}
+.fp-field select{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13.5px;font-family:inherit;color:var(--text);background:#fff;cursor:pointer}
+.fp-field select:focus{outline:2px solid var(--green);border-color:var(--green)}
+.fp-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding-top:.3rem;border-top:1px solid var(--border)}
+.fp-actions .filter-check{margin:0}
+.fp-actions .filter-clear{margin-left:0;font-size:12.5px;padding:8px 4px}
+@media(max-width:560px){
+  .search-bar{flex-wrap:wrap}
+  .search-bar input{flex:1 1 100%}
+  .search-bar .btn-filter,.search-bar .btn-search{flex:1;justify-content:center;min-height:44px}
+  .filter-panel{grid-template-columns:1fr 1fr;gap:.6rem}
+  .fp-field select{padding:10px 8px;font-size:13px}
+}
+@media(max-width:340px){.filter-panel{grid-template-columns:1fr}}
+
+/* insights: single horizontal row above the profiles */
+.container{padding-top:1.1rem}
+.ins-wrap{margin-bottom:1rem}
+.ins-strip{display:flex;gap:.6rem;align-items:stretch;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px}
+.ins-strip::-webkit-scrollbar{display:none}
+.ins-chip{flex:1 1 0;min-width:136px;display:flex;align-items:center;gap:.65rem;background:#fff;border:1px solid var(--border);border-radius:12px;padding:.55rem .8rem;scroll-snap-align:start}
+.ins-chip .ins-ic{width:34px;height:34px;margin:0;border-radius:10px;font-size:15px;flex-shrink:0}
+.ins-txt{min-width:0;flex:1}
+.ins-chip .ins-val{font-size:1.1rem;line-height:1.1;font-family:'DM Sans',sans-serif;font-weight:800}
+.ins-chip .ins-val .stars{font-size:12px;gap:1px;display:inline-flex;color:#f5a623}
+.ins-chip .ins-lab{font-size:10.5px;margin:2px 0 0}
+.ins-chip .ins-track{height:4px;margin-top:.3rem}
+.ins-more{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;background:var(--green-light);color:var(--green-dark);border:1px solid transparent;border-radius:12px;padding:0 .9rem;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;scroll-snap-align:end}
+.ins-more:hover{border-color:var(--green)}
+.ins-more[aria-expanded="true"] .ins-chev{transform:rotate(180deg)}
+.ins-chev{font-size:11px;transition:transform .2s}
+.ins-bars{margin-top:.6rem}
+.ins-bars[hidden]{display:none}
+@media(max-width:560px){.ins-chip{flex:0 0 auto;min-width:128px}}
+
+.sort-pill{display:inline-flex;align-items:center;gap:.35rem;background:var(--green-light);color:var(--green-dark);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;margin-left:auto}
 </style>
 </head>
 <body>
@@ -334,61 +385,64 @@ h1,h2,h3{font-family:'Playfair Display',serif}
     <div class="eyebrow"><i class="bi bi-patch-check-fill"></i> ID-Verified Workers · East Africa</div>
     <h1>Browse Trusted Domestic Workers</h1>
     <p>ID-verified nannies, housekeepers, drivers, gardeners, security guards, cooks and caregivers ready to work — no account needed to look.</p>
-    <div class="search-bar">
-      <label class="sr-only" for="q">Search workers</label>
-      <input type="text" id="q" placeholder="Search role, e.g. Nanny, Driver..." oninput="debouncedSearch()">
-      <label class="sr-only" for="f-county">County</label>
-      <select id="f-county" onchange="applyFilters()"><option value="">All counties</option></select>
-      <button onclick="applyFilters()"><i class="bi bi-search"></i> Search</button>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <label class="sr-only" for="q">Search workers</label>
+        <input type="text" id="q" placeholder="Search role, e.g. Nanny, Driver..." oninput="debouncedSearch()" onkeydown="if(event.key==='Enter'){applyFilters()}">
+        <button type="button" class="btn-filter" id="filter-toggle" onclick="toggleFilters()" aria-expanded="false" aria-controls="filter-panel" title="Filters"><i class="bi bi-sliders"></i><span class="bf-text">Filters</span><span class="bf-count" id="filter-count" hidden>0</span></button>
+        <button type="button" class="btn-search" onclick="applyFilters()" title="Search"><i class="bi bi-search"></i><span class="bs-text">Search</span></button>
+      </div>
+      <div class="filter-panel" id="filter-panel" hidden>
+        <label class="fp-field"><span><i class="bi bi-geo-alt-fill"></i> County</span>
+          <select id="f-county" onchange="applyFilters()"><option value="">All counties</option></select></label>
+        <label class="fp-field"><span><i class="bi bi-briefcase-fill"></i> Role</span>
+          <select id="f-role" onchange="applyFilters()">
+            <option value="">All roles</option>
+            <option>Nanny</option><option>Housekeeper</option><option>Driver</option><option>Gardener</option>
+            <option>Security Guard</option><option>Cook</option><option>Caregiver</option><option>Cleaner</option>
+            <option>General Worker</option>
+          </select></label>
+        <label class="fp-field"><span><i class="bi bi-clock-fill"></i> Availability</span>
+          <select id="f-availability" onchange="applyFilters()">
+            <option value="">Any availability</option>
+            <option>Live-in</option><option>Live-out</option><option>Full Time</option><option>Part Time</option>
+          </select></label>
+        <label class="fp-field"><span><i class="bi bi-sort-down"></i> Sort</span>
+          <select id="f-sort" onchange="applyFilters()">
+            <option value="new">Newest first</option>
+            <option value="near">Nearest to me</option>
+            <option value="exp">Most experienced</option>
+            <option value="sal-low">Salary expectation: Low to High</option>
+          </select></label>
+        <div class="fp-actions">
+          <label class="filter-check"><input type="checkbox" id="f-verified" onchange="applyFilters()"> <i class="bi bi-patch-check-fill" style="color:var(--green)"></i> Verified only</label>
+          <span class="filter-clear" onclick="clearFilters()" role="button" tabindex="0"><i class="bi bi-x-circle"></i> Clear all</span>
+        </div>
+      </div>
     </div>
   </div>
 </header>
 
-<!-- INSIGHTS -->
-<section class="insights" aria-labelledby="ins-h">
-  <div class="insights-in">
-    <div class="insights-head"><h2 id="ins-h">Helper insights</h2><p>Live from the SoundsCare platform</p></div>
-    <div class="ins-grid">
-      <div class="ins-card"><div class="ins-ic g"><i class="bi bi-people-fill"></i></div><div class="ins-lab">Helpers listed</div><div class="ins-val" id="ins-total">–</div><div class="ins-sub">Active profiles</div></div>
-      <div class="ins-card"><div class="ins-ic b"><i class="bi bi-patch-check-fill"></i></div><div class="ins-lab">Verified rate</div><div class="ins-val" id="ins-verified">–</div><div class="ins-track"><div class="ins-fill" id="ins-verified-bar"></div></div></div>
-      <div class="ins-card"><div class="ins-ic g"><i class="bi bi-person-check-fill"></i></div><div class="ins-lab">Hiring rate</div><div class="ins-val" id="ins-hire">–</div><div class="ins-track"><div class="ins-fill" id="ins-hire-bar"></div></div><div class="ins-sub">Hires made vs helpers listed</div></div>
-      <div class="ins-card"><div class="ins-ic a"><i class="bi bi-star-fill"></i></div><div class="ins-lab">Average rating</div><div class="ins-val" id="ins-rating">–</div><div class="ins-sub">Rated by employers</div></div>
+<!-- MAIN -->
+<main class="container">
+  <!-- INSIGHTS: one compact horizontal row, icons first -->
+  <section class="ins-wrap" aria-label="Helper insights, live from the SoundsCare platform">
+    <div class="ins-strip">
+      <div class="ins-chip" title="Active helper profiles"><div class="ins-ic g"><i class="bi bi-people-fill"></i></div><div class="ins-txt"><div class="ins-val" id="ins-total">–</div><div class="ins-lab">Helpers</div></div></div>
+      <div class="ins-chip" title="Share of helpers who are ID-verified"><div class="ins-ic b"><i class="bi bi-patch-check-fill"></i></div><div class="ins-txt"><div class="ins-val" id="ins-verified">–</div><div class="ins-lab">Verified</div><div class="ins-track"><div class="ins-fill" id="ins-verified-bar"></div></div></div></div>
+      <div class="ins-chip" title="Hires made vs helpers listed"><div class="ins-ic g"><i class="bi bi-person-check-fill"></i></div><div class="ins-txt"><div class="ins-val" id="ins-hire">–</div><div class="ins-lab">Hired</div><div class="ins-track"><div class="ins-fill" id="ins-hire-bar"></div></div></div></div>
+      <div class="ins-chip" title="Average rating given by employers"><div class="ins-ic a"><i class="bi bi-star-fill"></i></div><div class="ins-txt"><div class="ins-val" id="ins-rating">–</div><div class="ins-lab">Rating</div></div></div>
+      <button type="button" class="ins-more" id="ins-more-btn" onclick="toggleInsights()" aria-expanded="false" aria-controls="ins-bars" title="Top roles and counties"><i class="bi bi-bar-chart-line-fill"></i><span>Top roles</span><i class="bi bi-chevron-down ins-chev"></i></button>
     </div>
-    <div class="ins-bars">
+    <div class="ins-bars" id="ins-bars" hidden>
       <div class="bars-col"><h4><i class="bi bi-briefcase-fill" style="color:var(--green)"></i> Most listed roles</h4><div id="bars-roles"></div></div>
       <div class="bars-col"><h4><i class="bi bi-geo-alt-fill" style="color:var(--green)"></i> Top counties</h4><div id="bars-counties"></div></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- FILTER BAR -->
-<div class="filter-bar">
-  <div class="filter-inner">
-    <select id="f-role" onchange="applyFilters()">
-      <option value="">All roles</option>
-      <option>Nanny</option><option>Housekeeper</option><option>Driver</option><option>Gardener</option>
-      <option>Security Guard</option><option>Cook</option><option>Caregiver</option><option>Cleaner</option>
-      <option>General Worker</option>
-    </select>
-    <select id="f-availability" onchange="applyFilters()">
-      <option value="">Any availability</option>
-      <option>Live-in</option><option>Live-out</option><option>Full Time</option><option>Part Time</option>
-    </select>
-    <select id="f-sort" onchange="applyFilters()">
-      <option value="new">Newest first</option>
-      <option value="near">Nearest to me</option>
-      <option value="exp">Most experienced</option>
-      <option value="sal-low">Salary expectation: Low to High</option>
-    </select>
-    <label class="filter-check"><input type="checkbox" id="f-verified" onchange="applyFilters()"> Verified only</label>
-    <span class="filter-clear" onclick="clearFilters()"><i class="bi bi-x-circle"></i> Clear filters</span>
-  </div>
-</div>
-
-<!-- MAIN -->
-<main class="container">
   <div class="toolbar">
     <h2 id="results-count">Loading workers…</h2><span id="hidden-info" class="hidden-info"></span>
+    <span class="sort-pill" id="sort-pill"><i class="bi bi-sort-down"></i> <span id="sort-pill-text">Newest first</span></span>
   </div>
   <div id="workers-grid" class="grid">
     <div class="skel"><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div>
@@ -547,8 +601,28 @@ function clearFilters(){
   document.getElementById('f-verified').checked=false;
   applyFilters();
 }
-function applyFilters(){ page=0; currentWorkers=[]; fetchWorkers(true); if(document.getElementById('f-sort').value==='near'&&!userPos){ userPosAsked=false; getUserPos().then(p=>{ if(p) renderGrid(); else showToast('Allow location access to sort by nearest.','info'); }); } }
+function applyFilters(){ updateFilterUi(); page=0; currentWorkers=[]; fetchWorkers(true); if(document.getElementById('f-sort').value==='near'&&!userPos){ userPosAsked=false; getUserPos().then(p=>{ if(p) renderGrid(); else showToast('Allow location access to sort by nearest.','info'); }); } }
 function loadMore(){ page++; fetchWorkers(false); }
+
+/* ── FILTER PANEL (lives with the search bar) + SORT LABEL ── */
+function toggleFilters(force){
+  const p=document.getElementById('filter-panel'), b=document.getElementById('filter-toggle');
+  const open = typeof force==='boolean' ? force : p.hidden;
+  p.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false');
+}
+function updateFilterUi(){
+  const n=['f-county','f-role','f-availability'].filter(id=>document.getElementById(id).value).length
+    +(document.getElementById('f-verified').checked?1:0)
+    +(document.getElementById('f-sort').value!=='new'?1:0);
+  const c=document.getElementById('filter-count'); c.textContent=n; c.hidden=!n;
+  const sel=document.getElementById('f-sort');
+  document.getElementById('sort-pill-text').textContent=sel.options[sel.selectedIndex].text;
+}
+function toggleInsights(){
+  const p=document.getElementById('ins-bars'), b=document.getElementById('ins-more-btn');
+  p.hidden=!p.hidden; b.setAttribute('aria-expanded',p.hidden?'false':'true');
+}
+document.querySelector('.filter-clear').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); clearFilters(); } });
 
 /* ── FETCH WORKERS FROM SUPABASE ── */
 async function fetchWorkers(reset){
@@ -577,7 +651,7 @@ async function fetchWorkers(reset){
 
   if(sort==='exp') query = query.order('experience',{ascending:false, nullsFirst:false});
   else if(sort==='sal-low') query = query.order('salary_min',{ascending:true, nullsFirst:false});
-  else query = query.order('is_verified',{ascending:false}).order('created_at',{ascending:false});
+  else query = query.order('created_at',{ascending:false}); // newest -> oldest (no verified-first bias)
 
   const from = page*PAGE_SIZE, to = from+PAGE_SIZE-1;
   query = query.range(from, to);
@@ -596,7 +670,11 @@ async function fetchWorkers(reset){
 
   totalCount = count||0;
   let incoming = data||[];
-  if(reset){ const ag = await fetchAgentProfiles(q,role,county,availability); incoming = ag.concat(incoming); totalCount += ag.length; }
+  if(reset){
+    const ag = await fetchAgentProfiles(q,role,county,availability); incoming = ag.concat(incoming); totalCount += ag.length;
+    // agent-posted profiles are fetched separately: merge by date so the whole list runs new -> old
+    if(sort==='new') incoming.sort((a,b)=>new Date(b.created_at||b.submitted_at||0)-new Date(a.created_at||a.submitted_at||0));
+  }
   rawLoaded = reset ? incoming.length : rawLoaded + incoming.length;
   currentWorkers = (reset ? incoming : currentWorkers.concat(incoming)).filter(w=>!skipped.has(w.id));
 
@@ -935,7 +1013,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
     .support-fab{width:48px; height:48px; font-size:19px; left:1rem; bottom:1rem;}
   }
 </style>
-<script src="https://sounds-support.vercel.app/widget.js" data-site-id="pk_383ac95989c54626a14b" async></script>
+<a href="/support" class="support-fab" aria-label="Contact support" title="Need help? Chat with support">
+  <i class="bi bi-headset"></i>
+</a>
 
 </body>
 </html>
