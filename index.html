@@ -1092,68 +1092,6 @@
     .newsletter-perks span{display:flex;align-items:center;gap:.3rem;font-size:11px;color:var(--text-muted);background:var(--surface-alt);padding:4px 9px;border-radius:20px}
     .newsletter-perks i{color:var(--blue);font-size:11px}
 
-    /* ================= APP SPLASH =================
-       Transparent logo on top, a progress bar tied to REAL checks
-       (internet -> database -> page load) and two live status rows.
-       Same white background as site.webmanifest so the handoff from the
-       OS-drawn native splash is seamless. */
-    #app-splash{
-      position:fixed;inset:0;z-index:99999;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;
-      background:#ffffff;padding:1.5rem;
-      transition:opacity .45s ease;
-    }
-    #app-splash.hide{opacity:0;pointer-events:none}
-    #app-splash .splash-logo{
-      width:132px;height:auto;background:transparent;
-      opacity:0;margin-bottom:.4rem;
-      animation:splashLogoIn 1s ease forwards .05s;
-    }
-    #app-splash .splash-bar-track{
-      width:min(240px,70vw);height:5px;border-radius:5px;
-      background:var(--green-light);overflow:hidden;
-    }
-    #app-splash .splash-bar-fill{
-      width:0%;height:100%;border-radius:5px;
-      background:linear-gradient(90deg,var(--green-mid),var(--green));
-      transition:width .35s ease;
-    }
-    #app-splash .splash-bar-fill.err{background:#dc2626}
-    #app-splash .splash-status{
-      display:flex;flex-direction:column;gap:.45rem;margin-top:.2rem;
-      font-family:'DM Sans',sans-serif;font-size:12.5px;color:#475569;min-width:min(240px,70vw);
-    }
-    #app-splash .splash-row{display:flex;align-items:center;gap:.55rem}
-    #app-splash .splash-row .lbl{flex:1}
-    #app-splash .splash-row .st{font-weight:600;font-size:11.5px}
-    #app-splash .splash-row i.ic{font-size:14px;color:#94a3b8}
-    #app-splash .splash-row .dotspin{
-      width:12px;height:12px;border-radius:50%;
-      border:2px solid #cbd5e1;border-top-color:var(--green);
-      animation:splashSpin .7s linear infinite;flex-shrink:0;
-    }
-    #app-splash .splash-row.ok .st{color:#16a34a}
-    #app-splash .splash-row.ok i.ic{color:#16a34a}
-    #app-splash .splash-row.bad .st{color:#dc2626}
-    #app-splash .splash-row.bad i.ic{color:#dc2626}
-    #app-splash .splash-msg{font-size:12px;color:#64748b;text-align:center;max-width:260px;min-height:1.2em}
-    #app-splash .splash-actions{display:none;gap:.6rem;margin-top:.2rem}
-    #app-splash .splash-actions.show{display:flex}
-    #app-splash .splash-actions button{
-      font:600 13px 'DM Sans',sans-serif;border-radius:10px;padding:9px 16px;cursor:pointer;
-      border:1px solid var(--border);background:#fff;color:#334155;
-    }
-    #app-splash .splash-actions button.primary{background:var(--green);border-color:var(--green);color:#fff}
-    @keyframes splashLogoIn{
-      0%{opacity:0;transform:translateY(10px) scale(.94)}
-      100%{opacity:1;transform:translateY(0) scale(1)}
-    }
-    @keyframes splashSpin{to{transform:rotate(360deg)}}
-    @media (prefers-reduced-motion: reduce){
-      #app-splash .splash-logo{animation:none;opacity:1}
-      #app-splash .dotspin{animation:none}
-    }
-
     /* ================= FIRST-RUN WIZARD (new users only) ================= */
     #sc-wizard{
       position:fixed;inset:0;z-index:99990;display:none;
@@ -1238,128 +1176,7 @@
 <body id="top">
 <a class="skip-link" href="#main">Skip to main content</a>
 
-<!-- APP SPLASH: transparent logo on top, progress bar driven by real
-     checks (internet -> database -> page load). On failure it shows a
-     message with Retry / Continue anyway, so a dead network never traps
-     the user behind it. Hands over to the first-run wizard via
-     window.__sscSplashDone + the 'ssc:splash-done' event. -->
-<div id="app-splash" role="status" aria-live="polite">
-  <img class="splash-logo" src="logo-transparent-splash.png" alt="SoundsCare" width="132" height="133">
-  <div class="splash-bar-track"><div class="splash-bar-fill" id="splash-bar-fill"></div></div>
-  <div class="splash-status">
-    <div class="splash-row" id="sp-net"><i class="bi bi-wifi ic"></i><span class="lbl">Internet connection</span><span class="dotspin"></span><span class="st"></span></div>
-    <div class="splash-row" id="sp-db"><i class="bi bi-database ic"></i><span class="lbl">Database</span><span class="dotspin"></span><span class="st"></span></div>
-  </div>
-  <div class="splash-msg" id="sp-msg">Starting up…</div>
-  <div class="splash-actions" id="sp-actions">
-    <button type="button" class="primary" id="sp-retry">Retry</button>
-    <button type="button" id="sp-skip">Continue anyway</button>
-  </div>
-</div>
-<script>
-(function(){
-  var splash = document.getElementById('app-splash');
-  var bar = document.getElementById('splash-bar-fill');
-  if (!splash || !bar) return;
-  var rowNet = document.getElementById('sp-net'), rowDb = document.getElementById('sp-db');
-  var msg = document.getElementById('sp-msg'), actions = document.getElementById('sp-actions');
-  var settled = false, loaded = false, netOk = null, dbOk = null, hardTimer = null;
-
-  function setRow(row, state, text){
-    var spin = row.querySelector('.dotspin'), st = row.querySelector('.st'), ic = row.querySelector('i.ic');
-    row.classList.remove('ok','bad');
-    if (state === 'run'){ if (spin) spin.style.display = ''; st.textContent = ''; return; }
-    if (spin) spin.style.display = 'none';
-    row.classList.add(state);
-    st.textContent = text;
-    if (state === 'ok') ic.className = ic.className.replace(/bi-[\w-]+/, row === rowNet ? 'bi-wifi' : 'bi-database-check');
-    if (state === 'bad') ic.className = ic.className.replace(/bi-[\w-]+/, row === rowNet ? 'bi-wifi-off' : 'bi-database-x');
-  }
-  function progress(p){ bar.style.width = p + '%'; }
-
-  function timeoutFetch(url, opts, ms){
-    var ctl = ('AbortController' in window) ? new AbortController() : null;
-    var t = setTimeout(function(){ if (ctl) ctl.abort(); }, ms);
-    opts = opts || {}; if (ctl) opts.signal = ctl.signal;
-    return fetch(url, opts).finally(function(){ clearTimeout(t); });
-  }
-
-  // Internet: navigator.onLine is only a hint, so confirm with a real request.
-  function checkNet(){
-    if (navigator.onLine === false) return Promise.resolve(false);
-    return timeoutFetch('/site.webmanifest?ping=' + Date.now(), { cache:'no-store' }, 6000)
-      .then(function(r){ return true; }, function(){ return false; });
-  }
-  // Database: any HTTP answer from the Supabase REST endpoint means it is reachable
-  // (401/404 included); only a network error or timeout counts as down.
-  function checkDb(){
-    var cfg = window.SOUNDS_CONFIG || {};
-    if (!cfg.supabaseUrl || !cfg.supabaseKey) return Promise.resolve(false);
-    return timeoutFetch(cfg.supabaseUrl.replace(/\/$/, '') + '/rest/v1/', { headers:{ apikey: cfg.supabaseKey }, cache:'no-store' }, 7000)
-      .then(function(r){ return true; }, function(){ return false; });
-  }
-
-  function dismiss(){
-    if (settled) return;
-    settled = true; clearTimeout(hardTimer);
-    progress(100);
-    setTimeout(function(){
-      splash.classList.add('hide');
-      window.__sscSplashDone = true;
-      try { document.dispatchEvent(new Event('ssc:splash-done')); } catch(e){}
-      setTimeout(function(){ splash.remove(); }, 500);
-    }, 260);
-  }
-  function maybeFinish(){
-    if (settled || netOk === null || dbOk === null) return;
-    if (netOk && dbOk){
-      msg.textContent = 'All set!';
-      if (loaded) dismiss();
-      else window.addEventListener('load', dismiss, { once:true });
-    } else {
-      bar.classList.add('err');
-      msg.textContent = !netOk
-        ? 'No internet connection. Check your data or Wi-Fi and try again.'
-        : 'Connected, but the database could not be reached right now.';
-      actions.classList.add('show');
-    }
-  }
-  function run(){
-    actions.classList.remove('show');
-    bar.classList.remove('err');
-    netOk = dbOk = null;
-    setRow(rowNet, 'run'); setRow(rowDb, 'run');
-    msg.textContent = 'Checking your connection…';
-    progress(10);
-    checkNet().then(function(ok){
-      netOk = ok;
-      setRow(rowNet, ok ? 'ok' : 'bad', ok ? 'Connected' : 'Offline');
-      progress(ok ? 40 : 40);
-      if (!ok){ setRow(rowDb, 'bad', 'Skipped'); dbOk = false; maybeFinish(); return; }
-      msg.textContent = 'Connecting to database…';
-      return checkDb().then(function(ok2){
-        dbOk = ok2;
-        setRow(rowDb, ok2 ? 'ok' : 'bad', ok2 ? 'Connected' : 'Unreachable');
-        progress(ok2 ? 75 : 60);
-        maybeFinish();
-      });
-    });
-  }
-
-  window.addEventListener('load', function(){ loaded = true; });
-  document.getElementById('sp-retry').addEventListener('click', run);
-  document.getElementById('sp-skip').addEventListener('click', dismiss);
-  window.addEventListener('online', function(){ if (!settled && actions.classList.contains('show')) run(); });
-  // Hard fallback: never trap the user behind the splash if a check hangs.
-  hardTimer = setTimeout(function(){
-    if (settled) return;
-    if (netOk === null || dbOk === null){ netOk = netOk === null ? false : netOk; dbOk = dbOk === null ? false : dbOk; maybeFinish(); }
-  }, 12000);
-  run();
-})();
-</script>
-
-<!-- FIRST-RUN WIZARD: shown once to new visitors after the splash -->
+<!-- FIRST-RUN WIZARD: shown once to new visitors -->
 <div id="sc-wizard" role="dialog" aria-modal="true" aria-labelledby="wz-title" aria-hidden="true">
   <div class="wz-card">
     <div class="wz-top">
@@ -2881,10 +2698,49 @@ document.addEventListener('DOMContentLoaded',async ()=>{
     if (await isReturning()) return;
     openWizard();
   }
-  if (window.__sscSplashDone) start();
-  else document.addEventListener('ssc:splash-done', start, { once:true });
+  start();
 })();
 </script>
 <script src="https://soundstechnology.co.ke/widget.js" data-site-id="pk_383ac95989c54626a14b" async></script>
+<!-- CHRISTMAS SNOW: delete this block after the season -->
+<canvas id="xmas-snow" aria-hidden="true" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100000"></canvas>
+<script>
+(function(){
+  var c = document.getElementById('xmas-snow');
+  if (!c.getContext || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { c.remove(); return; }
+  var x = c.getContext('2d'), w, h, flakes = [], last = 0;
+  function flake(top){
+    var r = 1.5 + Math.random() * 3;
+    return { x: Math.random() * w, y: top ? -r : Math.random() * h, r: r,
+             v: 20 + r * 12, p: Math.random() * 6.28 };
+  }
+  function size(){
+    var d = window.devicePixelRatio || 1;
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = w * d; c.height = h * d;
+    x.setTransform(d, 0, 0, d, 0, 0);
+    var n = Math.min(120, Math.round(w / 10));
+    while (flakes.length < n) flakes.push(flake(false));
+    flakes.length = n;
+  }
+  function draw(t){
+    var dt = Math.min((t - last) / 1000, 0.05); last = t;
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.95)';
+    x.strokeStyle = 'rgba(96,150,210,.7)';
+    x.lineWidth = 1;
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+      f.y += f.v * dt; f.p += dt; f.x += Math.sin(f.p) * 15 * dt;
+      if (f.y > h + f.r) f = flakes[i] = flake(true);
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.2832); x.fill(); x.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', size);
+  size();
+  requestAnimationFrame(draw);
+})();
+</script>
 </body>
 </html>
