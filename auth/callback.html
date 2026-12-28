@@ -70,7 +70,7 @@
         <div class="error-icon">⚠️</div>
         <h2>Sign-in failed</h2>
         <p>${msg}</p>
-        <a class="btn" href="/signup.html">Try again</a>
+        <a class="btn" href="/employer-register">Try again</a>
       `;
     }
 
@@ -151,17 +151,9 @@
         console.warn('Profile setup warning (non-fatal):', e.message);
       }
 
-      // ── Redirect based on role / profile completeness ─────────
-      // Adjust these URLs to match your actual page paths
-      const isNewUser = !meta.iss || (Date.now() - new Date(user.created_at).getTime() < 10000);
-
-      if (isNewUser) {
-        // Send new users to complete their profile / choose role
-        window.location.href = '/onboarding.html';
-      } else {
-        // Returning users go to their dashboard
-        window.location.href = '/dashboard.html';
-      }
+      // ── Redirect based on role ─────────
+      const role = new URLSearchParams(window.location.search).get('role');
+      window.location.href = role === 'employer' ? '/employer-dashboard' : '/employee-dashboard';
     }
 
     handleCallback();
