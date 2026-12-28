@@ -55,7 +55,7 @@ function buildHead(html, W, slug) {
   const title = `${W.name || 'Worker'}${W.title ? ' – ' + W.title : ''}${place && !W.title ? ' – Domestic worker in ' + place : ''} | SoundsCare`;
   const desc = String(W.bio || `${first} is available for hire on SoundsCare${place ? ' in ' + place : ''}. View the profile, skills and experience.`).replace(/\s+/g, ' ').slice(0, 200);
   const url = `${SITE}/w/${encodeURIComponent(W.slug || slug)}`;
-  const img = absUrl(W.photo) || SITE + '/sound_logo.jpg';
+  const img = absUrl(W.photo) || SITE + '/assets/sound_logo.jpg';
 
   html = setTag(html, /<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   html = setTag(html, /<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}">`);
