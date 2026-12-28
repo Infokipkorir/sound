@@ -1529,7 +1529,7 @@ function notifyIncomingCallOutsidePage(callerName, callType) {
     try {
       const n = new Notification(`Incoming ${callType} call`, {
         body: `${callerName} · SoundsCare — tap to answer`,
-        icon: '/favicon.ico',
+        icon: '/assets/favicon.ico',
         tag: 'soundscare-incoming-call',
         requireInteraction: true,
         vibrate: [300, 150, 300, 150, 300],
@@ -2057,7 +2057,7 @@ function pushNotify(title, body, opts = {}) {
   try {
     const n = new Notification(title, {
       body,
-      icon: 'https://sounds.co.ke/favicon.ico',
+      icon: 'https://sounds.co.ke/assets/favicon.ico',
       tag: opts.tag || undefined,
     });
     n.onclick = () => {
