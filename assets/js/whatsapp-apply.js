@@ -8,7 +8,7 @@
  * 5. Applicant shares a prefilled WhatsApp message: full name, ticket number, follow-up note
  *
  * Usage (public jobs page):
- *   <script src="js/whatsapp-apply.js"></script>
+ *   <script src="/assets/js/whatsapp-apply.js"></script>
  *   <button onclick="WhatsAppApply.open({ jobId: job.id, jobTitle: job.title })">Apply on WhatsApp</button>
  *
  * The Supabase client is auto-detected (dbClient / db / supabaseClient / sb) or passed as { client }.
