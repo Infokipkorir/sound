@@ -1940,8 +1940,8 @@ function playRingtone(mode, customUrl) {
   stopRingtone();
 
   const src = mode === 'incoming'
-    ? 'ringtone.mp3'
-    : (customUrl || 'ringback.mp3');
+    ? '/assets/audio/ringtone.mp3'
+    : (customUrl || '/assets/audio/ringback.mp3');
 
   try {
     ringtoneAudioEl = new Audio(src);

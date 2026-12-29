@@ -1,7 +1,7 @@
 /* SoundsCare admin: Profile settings (set / change password, set / test / remove passkey).
    Drop into EVERY admin page, just before </body>:
-     <script src="config.js"></script>
-     <script src="admin-profile.js"></script>
+     <script src="/assets/js/config.js"></script>
+     <script src="/assets/js/admin-profile.js"></script>
    It reuses the page's own Supabase client when there is one (window.__adminSb or a global `sb`),
    otherwise it builds one from config.js with the same sessionStorage session as the login page.
    It adds a "Profile settings" button to the sidebar footer and opens a modal. Pages can also call
