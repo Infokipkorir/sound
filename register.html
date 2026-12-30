@@ -1230,6 +1230,12 @@ async function handleRegister(event) {
     return;
   }
   
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*()_+\-=\[\]{};'\\:"|<>?,.\/`~]/.test(password)) {
+    showAlert('alertError', 'alertErrorText', 'Password needs a small letter, a capital letter, a number and a symbol (for example ! or @).');
+    document.getElementById('regPassword').focus();
+    return;
+  }
+
   if (password !== confirmPassword) {
     showAlert('alertError', 'alertErrorText', 'Passwords do not match.');
     document.getElementById('confirmPassword').focus();
@@ -1340,6 +1346,7 @@ async function handleRegister(event) {
   });
 
   if (signUpResult.error) {
+    console.warn('[SoundsCare] Sign-up failed:', signUpResult.error);
     setBtnLoading('registerBtn', 'registerSpinner', 'registerBtnText', false, 'Create Account');
     showAlert('alertError', 'alertErrorText', friendlyAuthError(signUpResult.error.message));
     return;
@@ -1578,7 +1585,8 @@ function friendlyAuthError(msg) {
     return 'This email is already registered. Please sign in instead.';
   if (m.includes('invalid email')) return 'Please enter a valid email address.';
   if (m.includes('rate limit')) return 'Too many attempts. Please wait a moment and try again.';
-  if (m.includes('password')) return 'Password must be at least 8 characters.';
+  if (m.includes('password')) return 'Password needs at least 8 characters, with a small letter, a capital letter, a number and a symbol.';
+  if (m.includes('sending')) return 'We could not send your verification email. This is a problem on our side. Please try again later or contact support@soundscare.co.ke.';
   return 'Registration failed. Please check your details and try again.';
 }
 
